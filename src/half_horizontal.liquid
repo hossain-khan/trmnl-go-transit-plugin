@@ -1,0 +1,21 @@
+{% comment %}
+  ============================================================================
+  HALF_HORIZONTAL.LIQUID - Wide banner (800x240)
+  ============================================================================
+  Both directions sit side by side with arriving + next only. Alerts are cut
+  because the view is too shallow to read them safely.
+  ============================================================================
+{% endcomment %}
+
+<div class="layout layout--row gap--medium">
+  {% if data_ready %}
+  <div class="grid grid--cols-2 portrait:grid--cols-1 md:portrait:grid--cols-1 lg:portrait:grid--cols-1 gap--medium w--full w--min-0">
+    {% render "direction_block", direction: direction_1, show_later: false, compact: true, compact_header: true %}
+    {% render "direction_block", direction: direction_2, show_later: false, compact: true, compact_header: true %}
+  </div>
+  {% else %}
+  {% render "error_state", size: "half_horizontal" %}
+  {% endif %}
+</div>
+
+{% render "title_bar", icon: plugin_icon_data_uri, title: resolved_title, instance: resolved_instance %}

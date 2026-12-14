@@ -1,0 +1,185 @@
+{% comment %}
+  ============================================================================
+  SHARED.LIQUID - Reusable Components, Variables, and Inline Assets
+  ============================================================================
+  Framework Version: TRMNL Framework 3.4+ (https://trmnl.com/framework/docs/3.4)
+  Element Sizes:     https://trmnl.com/framework/docs/3.4/element_sizes
+
+  Runs before every view (full, half_horizontal, half_vertical, quadrant).
+  Defines shared variables, the inline GO train icon, and reusable partials.
+  ============================================================================
+{% endcomment %}
+
+{% comment %}
+  Resolve data availability. The dashboard API sets `has_data: true`; a failed
+  or empty poll leaves it undefined, which renders the setup/error state.
+{% endcomment %}
+{% assign data_ready = false %}
+{% if has_data == true and station and direction_1 %}
+  {% assign data_ready = true %}
+{% endif %}
+
+{% assign resolved_title = station | default: trmnl.plugin_settings.instance_name | default: "GO Transit" %}
+{% assign resolved_instance = line_name | default: "" %}
+
+{% comment %}
+  Inline 24x24 train icon, base64-encoded so it never depends on a network
+  request. `image--adaptive` keeps it legible on 1-bit ePaper and in dark mode.
+{% endcomment %}
+{%- capture svg_logo -%}
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="4" y="3" width="16" height="14" rx="4"/>
+  <path d="M4 10h16"/>
+  <path d="M8 21l2-3"/>
+  <path d="M16 21l-2-3"/>
+  <circle cx="9" cy="14" r="1"/>
+  <circle cx="15" cy="14" r="1"/>
+</svg>
+{%- endcapture -%}
+{% assign plugin_icon_data_uri = svg_logo | base64_encode | prepend: "data:image/svg+xml;base64," %}
+
+{% comment %}
+  TITLE BAR — sibling to `.layout`, never nested inside it.
+  Parameters: icon, title, instance
+{% endcomment %}
+{% template title_bar %}
+<div class="title_bar">
+  <img class="image image--adaptive" src="{{ icon | default: 'https://trmnl.com/images/plugins/trmnl--render.svg' }}" alt="{{ title | default: 'GO Transit' }}">
+  <span class="title">{{ title | default: "GO Transit" }}</span>
+  {% if instance and instance != "" %}
+  <span class="instance" data-clamp="1">{{ instance }}</span>
+  {% endif %}
+</div>
+{% endtemplate %}
+
+{% comment %}
+  ERROR / SETUP STATE — clean, emoji-free fallback for unconfigured plugins and
+  failed polls. Parameters: size ("full" | "half_horizontal" | "half_vertical" | "quadrant")
+{% endcomment %}
+{% template error_state %}
+{% if size == 'full' %}
+<div class="flex flex--col flex--center gap--medium h--full text--center w--full w--max-full w--min-0">
+  <span class="label label--large label--filled">SETUP REQUIRED</span>
+  <span class="title title--large lg:title--xlarge">GO Transit</span>
+  <span class="description lg:description--large" data-clamp="2" data-clamp-lg-portrait="3">
+    Choose a GO line and station in the TRMNL dashboard to show departures.
+  </span>
+</div>
+{% elsif size == 'half_horizontal' %}
+<div class="flex flex--row flex--center gap--medium h--full w--full w--max-full w--min-0">
+  <span class="label label--filled">SETUP</span>
+  <div class="flex flex--col gap--xsmall w--min-0">
+    <span class="title title--small lg:title--base">GO Transit</span>
+    <span class="description" data-clamp="1">Choose a line and station.</span>
+  </div>
+</div>
+{% elsif size == 'half_vertical' %}
+<div class="flex flex--col flex--center gap--small h--full text--center w--full w--max-full w--min-0">
+  <span class="label label--filled">SETUP</span>
+  <span class="title title--small lg:title--base">GO Transit</span>
+  <span class="description" data-clamp="2">Choose a line and station.</span>
+</div>
+{% else %}
+<div class="flex flex--col flex--center gap--xsmall h--full text--center w--full w--max-full w--min-0">
+  <span class="label label--small label--filled">SETUP</span>
+  <span class="description" data-clamp="1">Choose line and station</span>
+</div>
+{% endif %}
+{% endtemplate %}
+
+{% comment %}
+  LINE HEADER — line badge, line name, and optional station position.
+  Parameters: line_code, line_name, station_position, total_stations, show_position
+{% endcomment %}
+{% template line_header %}
+<div class="flex flex--row flex--center-y gap--small w--full w--max-full w--min-0">
+  <span class="label label--small label--filled">{{ line_code | default: "GO" }}</span>
+  <span class="label label--small" data-clamp="1">{{ line_name | default: "GO Transit" }}</span>
+  {% if show_position and station_position and total_stations %}
+  <span class="label label--small" data-clamp="1">Stop {{ station_position }} of {{ total_stations }}</span>
+  {% endif %}
+</div>
+{% endtemplate %}
+
+{% comment %}
+  DEPARTURE ROW — one arriving/next/later time with an optional delay badge.
+  Parameters: label, time, status, emphasis, compact
+  Times arrive pre-formatted as "9:34 PM" or "21:34"; "No service" renders as a label.
+{% endcomment %}
+{% template departure_row %}
+{% assign time_text = time | default: "No service" | strip %}
+{% assign has_clock = false %}
+{% if time_text contains ":" %}{% assign has_clock = true %}{% endif %}
+{% assign time_parts = time_text | split: " " %}
+{% assign time_main = time_parts[0] %}
+{% assign time_suffix = "" %}
+{% if has_clock and time_parts.size > 1 %}
+  {% assign time_suffix = time_parts[1] %}
+{% endif %}
+<div class="item w--full w--max-full w--min-0">
+  <div class="meta"></div>
+  <div class="content w--full w--max-full w--min-0">
+    <div class="flex flex--row flex--center-y gap--xsmall w--full w--max-full w--min-0">
+      {% if emphasis %}
+      <span class="label label--small label--filled" data-clamp="1">{{ label }}</span>
+      {% else %}
+      <span class="label label--small" data-clamp="1">{{ label }}</span>
+      {% endif %}
+      {% if status and status != "On Time" %}
+      <span class="label label--small label--outline" data-clamp="1">{{ status }}</span>
+      {% endif %}
+    </div>
+    {% if has_clock %}
+    <div class="flex flex--row flex--center-y gap--xsmall w--full w--max-full w--min-0">
+      <span class="value {% if compact %}value--small md:value--base lg:value--large{% else %}value--small md:value--base lg:value--large{% endif %} value--tnums" data-fit-value="true">{{ time_main }}</span>
+      {% if time_suffix != "" %}
+      <span class="value value--xsmall md:value--small lg:value--base">{{ time_suffix }}</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <span class="label" data-clamp="1">{{ time_text }}</span>
+    {% endif %}
+  </div>
+</div>
+{% endtemplate %}
+
+{% comment %}
+  DIRECTION BLOCK — heading plus arriving/next/later rows.
+  Parameters: direction, show_later, compact, compact_header
+{% endcomment %}
+{% template direction_block %}
+<div class="flex flex--col gap--small w--full w--max-full w--min-0">
+  <div class="flex flex--col w--full w--max-full w--min-0">
+    {% if compact_header %}
+    <span class="title title--small lg:title--base" data-clamp="1">{{ direction.label }}</span>
+    {% else %}
+    <span class="title title--small lg:title--base" data-clamp="1">{{ direction.origin }}</span>
+    <span class="label label--small" data-clamp="1">{{ direction.label }}</span>
+    {% endif %}
+  </div>
+  {% render "departure_row", label: "Arriving", time: direction.arriving, status: direction.arriving_status, emphasis: true, compact: compact %}
+  {% render "departure_row", label: "Next", time: direction.next, status: direction.next_status, compact: compact %}
+  {% if show_later and direction.later and direction.later != "" %}
+  {% render "departure_row", label: "Later", time: direction.later, status: direction.later_status, compact: compact %}
+  {% endif %}
+</div>
+{% endtemplate %}
+
+{% comment %}
+  ALERTS CARD — divider plus clamped service-alert text and timestamp.
+  Parameters: alerts, has_alerts, updated_at
+{% endcomment %}
+{% template alerts_card %}
+{% if has_alerts %}
+<div class="divider"></div>
+<div class="flex flex--col gap--xsmall w--full w--max-full w--min-0">
+  <div class="flex flex--row flex--center-y gap--xsmall w--full w--max-full w--min-0">
+    <span class="label label--small label--underline">Service alerts</span>
+    {% if updated_at %}
+    <span class="label label--small" data-clamp="1">{{ updated_at }}</span>
+    {% endif %}
+  </div>
+  <span class="description" data-clamp="2" data-clamp-lg="2">{{ alerts }}</span>
+</div>
+{% endif %}
+{% endtemplate %}

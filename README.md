@@ -1,10 +1,13 @@
-[![CI - Code Quality & Tests](https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml) [![Installs](https://trmnl-badges.gohk.xyz/badge/installs?recipe=226758)](https://trmnl.com/recipes/226758) [![Forks](https://trmnl-badges.gohk.xyz/badge/forks?recipe=226758)](https://trmnl.com/recipes/226758)
+<a href="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/trmnl.yml"><img src="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/trmnl.yml/badge.svg" alt="TRMNL Plugin CI"></a>
+<a href="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml"><img src="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml/badge.svg" alt="Worker CI"></a>
+[![Installs](https://trmnl-badges.gohk.xyz/badge/installs?recipe=226758)](https://trmnl.com/recipes/226758)
+[![Forks](https://trmnl-badges.gohk.xyz/badge/forks?recipe=226758)](https://trmnl.com/recipes/226758)
 
 # GO Transit Schedule for TRMNL
 
 <img src="project-resources/assets/icon/GO_Transit_logo-square.png" align="right" alt="GO Transit Icon" width="120"/>
 
-Real-time GO Transit departure and arrival information on your TRMNL display.
+Real-time GO Transit departure and arrival information on your TRMNL ePaper display.
 
 > Your commute, at a glance. Never miss another train.
 
@@ -14,38 +17,98 @@ Real-time GO Transit departure and arrival information on your TRMNL display.
 
 1. Click the link above to open the recipe on TRMNL
 2. Click **Install**
-3. Configure your home station and desired refresh interval
-4. Add to your [Playlist](https://trmnl.com/playlists)
+3. Pick your line and station
+4. Add the plugin to a [Playlist](https://trmnl.com/playlists)
 
 ## Demo
 
 | Full Layout | Half Horizontal Layout |
 |-------------|------------------------|
-| ![Full Layout](project-resources/assets/demo/go-schedule-preview-full.png) | ![Half Horizontal Layout](project-resources/assets/demo/go-schedule-preview-half-horizontal.png) |
+| ![Full Layout](assets/demo/preview-full.png) | ![Half Horizontal Layout](assets/demo/preview-half-horizontal.png) |
 | **Half Vertical Layout** | **Quadrant Layout** |
-| ![Half Vertical Layout](project-resources/assets/demo/go-schedule-preview-half-vertical.png) | ![Quadrant Layout](project-resources/assets/demo/go-schedule-preview-quadrant.png) |
+| ![Half Vertical Layout](assets/demo/preview-half-vertical.png) | ![Quadrant Layout](assets/demo/preview-quadrant.png) |
 
 ## Features
 
-- **Real-time Updates**: Departure times refresh every 5-15 minutes via Cloudflare Worker proxy
-- **Multiple Directions**: View trains in both directions from your station
-- **Service Alerts**: Stay informed about delays and maintenance
-- **Station Position**: Visual indicator showing your station on the line
-- **Four Layouts**: Full, half horizontal, half vertical, and quadrant views
-- **E-ink Optimized**: Clean, high-contrast design for TRMNL displays
-- **52+ Stations**: Support for major GO Rail stations across all lines
-
-
+- **Real-time updates**: departure and arrival times refresh on your playlist schedule (15 minutes or longer)
+- **Both directions**: view trains toward Union Station and toward your station
+- **Service alerts**: active delays, cancellations, and maintenance details
+- **Line context**: line badge, line name, and station position
+- **Four layouts**: full, half horizontal, half vertical, and quadrant
+- **E-ink optimized**: TRMNL Framework 3.4, high contrast, no custom CSS, no emojis
+- **52+ stations**: GO Rail stations across all lines
+- **Resilient data**: Cloudflare Worker proxy with edge caching and graceful empty states
 
 ## Configuration
 
 Configure the plugin through the TRMNL interface:
 
-- **GO Station**: Select your preferred station
-- **Refresh Interval**: 5-30 minutes (5-minute minimum)
+| Field | What it does |
+|---|---|
+| **GO Transit Line** | Select the line (for example Lakeshore East) |
+| **GO Station** | Select the station on that line |
+| **Time Format** | 12-hour (`9:34 PM`) or 24-hour (`21:34`) |
+| **Show Service Alerts** | Toggle the alerts card on or off |
+| **Departures to Show** | 2 (arriving + next) or 3 (arriving + next + later) |
+
+The quadrant layout always shows two departures because of space constraints.
+
+## Local Development & Testing
+
+This repository follows the [`trmnl-plugin-template`](https://github.com/hossain-khan/trmnl-plugin-template) workflow: `trmnlp` for local preview, static linting, headless browser tests, and device-accurate screenshots.
+
+```bash
+# Preview all four layouts with live reload
+./bin/trmnlp serve            # http://localhost:4567
+
+# Static lint (settings, custom fields, Liquid, Framework 3.4 classes)
+./bin/trmnlp lint
+
+# Headless Firefox tests across OG, TRMNL X, Frame, portrait, dark mode,
+# API failures, select/boolean options, and data-variation scenarios
+./bin/trmnlp test --report report
+
+# Regenerate the visual gallery in tests/LAYOUT_TESTS.md
+npm run layout:report
+
+# Render static HTML + PNG snapshots
+./bin/trmnlp build --png
+npm run build:color           # 4-color BWRY
+npm run build:frame           # 2560x1440 color-6a
+```
+
+> **Prerequisite:** Docker (recommended) or Ruby 4.0 with `gem install trmnl_preview`. `./bin/trmnlp` uses whichever is available.
+
+`tests/LAYOUT_TESTS.md` and `tests/images/` are generated artifacts committed for PR review. See [`AGENTS.md`](AGENTS.md) for the full autonomous-agent verification workflow and [`tests/plugin_spec.rb`](tests/plugin_spec.rb) for the test matrix.
+
+## Architecture
+
+```
+TRMNL device → Cloudflare Worker (proxy) → Metrolinx Open Data API
+```
+
+- [`cloudflare-worker/`](cloudflare-worker) is a Hono app on Cloudflare Workers. It holds the Metrolinx API key, combines `/Stop/NextService`, `/ServiceUpdate/ServiceAlert`, and station metadata into a single `/api/V1/dashboard` response, and caches at the edge.
+- [`src/`](src) holds the four Liquid views, shared partials, and plugin settings that `trmnlp` lints, tests, and pushes.
+- The dashboard response includes `has_data: true`; a failed or empty poll renders the setup/error card instead of layout fragments.
+
+See [`project-resources/docs/ARCHITECTURE.md`](project-resources/docs/ARCHITECTURE.md) for API details, caching behavior, and data sources.
+
+## Repository Layout
+
+```text
+src/                     TRMNL plugin source (canonical)
+tests/                   RSpec tests, generated layout gallery & screenshots
+assets/                  Marketplace icon and demo previews
+cloudflare-worker/       Cloudflare Worker proxy (deployed separately)
+project-resources/       API samples, PRDs, architecture notes, brand assets
+legacy/                  Archived v2 templates and settings (reference only)
+scripts/                 Layout-gallery generator
+```
+
+The old v2 templates (`templates/`, `templates-union-departures/`) and their settings are kept under [`legacy/`](legacy) for reference. They are **not** part of the `trmnlp` project and are not linted or tested by CI.
 
 ---
 
 **License:** See [LICENSE](LICENSE)
 
-**Learn More:** See [project-resources/docs/](project-resources/docs/) for technical documentation, API details, and developer guides.
+**Learn More:** See [`project-resources/docs/`](project-resources/docs/) for technical documentation, API details, and developer guides.

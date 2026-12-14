@@ -1,0 +1,25 @@
+{% comment %}
+  ============================================================================
+  HALF_VERTICAL.LIQUID - Tall column (400x480)
+  ============================================================================
+  Narrow and tall: both directions sit side by side in a compact two-column
+  grid so arriving / next / later all fit, followed by service alerts.
+  ============================================================================
+{% endcomment %}
+
+<div class="layout layout--col gap--small lg:gap--medium">
+  {% if data_ready %}
+  {% render "line_header", line_code: line_code, line_name: line_name %}
+
+  <div class="grid grid--cols-2 portrait:grid--cols-1 md:portrait:grid--cols-1 lg:portrait:grid--cols-1 gap--small lg:gap--medium w--full w--min-0">
+    {% render "direction_block", direction: direction_1, show_later: true, compact: true %}
+    {% render "direction_block", direction: direction_2, show_later: true, compact: true %}
+  </div>
+
+  {% render "alerts_card", alerts: alerts, has_alerts: has_alerts, updated_at: updated_at %}
+  {% else %}
+  {% render "error_state", size: "half_vertical" %}
+  {% endif %}
+</div>
+
+{% render "title_bar", icon: plugin_icon_data_uri, title: resolved_title, instance: resolved_instance %}

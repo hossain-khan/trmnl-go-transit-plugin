@@ -140,3 +140,7 @@ vite.config.ts.timestamp-*
 .DS_Store
 demo-*
 IGNOREFILE-*
+
+# trmnlp build & test report outputs
+_build/
+report/

@@ -1,0 +1,78 @@
+---
+# GO Transit Dashboard - TRMNL plugin settings
+# Before `./bin/trmnlp push`, run `./bin/trmnlp pull` (or `clone`) so an `id:`
+# for your existing private plugin is added. Without one, push creates a new plugin.
+# Local development & validation: ./bin/trmnlp lint|test|build
+# Docs: https://github.com/usetrmnl/trmnlp and https://help.trmnl.com/en/articles/17434705-plugin-strategies
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+framework_version: latest
+polling_verb: get
+refresh_interval: 15
+polling_url: >-
+  https://gta-go-transit.gohk.xyz/api/V1/dashboard?line={{ line }}&station={{ station_id }}&time_format={{ time_format }}&show_alerts={{ show_alerts }}&departures={{ departures_count }}
+polling_headers:
+polling_body:
+serverless_language: ''
+refresh_interval_floor: ''
+name: GO Transit Dashboard
+description: Live GO Transit departures
+custom_fields:
+  - keyname: about
+    name: About This Plugin
+    field_type: author_bio
+    category: travel,life
+    description: >-
+      GO Transit Dashboard shows real-time departure and arrival times for your
+      preferred GO Rail station. Pick a line and station, then add the plugin to
+      a playlist. Refresh every 15 minutes or more for the best balance of
+      current data and battery life.
+    github_url: https://github.com/hossain-khan/trmnl-go-transit-plugin
+    learn_more_url: https://www.gotransit.com/
+
+  - keyname: line
+    field_type: xhrSelect
+    name: GO Transit Line
+    description: Select your preferred GO Transit line.
+    endpoint: https://gta-go-transit.gohk.xyz/api/V1/lines
+    http_verb: POST
+    default: LE
+    help_text: This determines which stations are available in the next field.
+
+  - keyname: station_id
+    field_type: xhrSelect
+    name: GO Station
+    description: Select your preferred station on this line.
+    endpoint: https://gta-go-transit.gohk.xyz/api/V1/stations-by-line/{{ line }}
+    http_verb: POST
+    exclude_csrf_token: true
+    depends_on: line
+    optional: true
+    help_text: Select a line to see available stations.
+
+  - keyname: time_format
+    field_type: select
+    name: Time Format
+    description: Choose how departure times are displayed.
+    options:
+      - 12-hour (9:34 PM): 12h
+      - 24-hour (21:34): 24h
+    default: 12h
+
+  - keyname: show_alerts
+    field_type: boolean
+    name: Show Service Alerts
+    description: Display active service alerts affecting your station.
+    default: true
+    help_text: Alerts include delays, cancellations, and planned maintenance.
+
+  - keyname: departures_count
+    field_type: select
+    name: Departures to Show
+    description: Number of upcoming departures per direction.
+    options:
+      - 2 (Arriving + Next): '2'
+      - 3 (Arriving + Next + Later): '3'
+    default: '3'
+    help_text: Quadrant layout always shows 2 departures due to space constraints.

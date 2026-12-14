@@ -1,0 +1,48 @@
+{
+  "has_data": true,
+  "station": "Oshawa GO",
+  "line_name": "Lakeshore East",
+  "line_code": "LE",
+  "station_position": 11,
+  "total_stations": 11,
+  "stations": [
+    "Union Station",
+    "Exhibition GO",
+    "Danforth GO",
+    "Scarborough GO",
+    "Eglinton GO",
+    "Guildwood GO",
+    "Rouge Hill GO",
+    "Pickering GO",
+    "Ajax GO",
+    "Whitby GO",
+    "Oshawa GO"
+  ],
+  "direction_1": {
+    "origin": "Oshawa GO",
+    "destination": "Union Station",
+    "label": "To Union Station",
+    "arriving": "9:34 PM",
+    "arriving_status": "On Time",
+    "next": "9:44 PM",
+    "next_status": "On Time",
+    "later": "10:14 PM",
+    "later_status": "On Time"
+  },
+  "direction_2": {
+    "origin": "Union Station",
+    "destination": "Oshawa GO",
+    "label": "To Oshawa GO",
+    "arriving": "9:42 PM",
+    "arriving_status": "On Time",
+    "next": "10:12 PM",
+    "next_status": "Delayed",
+    "later": "10:42 PM",
+    "later_status": "On Time"
+  },
+  "alerts": "Starting Dec 22, maintenance on the Lakeshore East line between Oshawa and Whitby. Expect delays of 10-15 minutes during peak hours.",
+  "has_alerts": true,
+  "updated_at": "2/16/2026, 9:30:00 PM",
+  "time_format": "12h",
+  "departures_count": 3
+}

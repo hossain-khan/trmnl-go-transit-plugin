@@ -1,4 +1,6 @@
-# Union Station Departures Templates
+# Union Station Departures Templates (Archived v2)
+
+> **Archived:** this template set is kept for reference and is not part of the current `trmnlp` project. The canonical Framework 3.4 plugin lives in [`../../src/`](../../src/).
 
 This directory contains Liquid templates for displaying **Union Station departure board** information on TRMNL devices.
 
@@ -45,11 +47,11 @@ These templates display real-time departure information from Toronto Union Stati
 
 | Full Layout | Half Horizontal Layout |
 |-------------|------------------------|
-| ![Full Layout Demo](../project-resources/assets/demo/go-schedule-preview-full.png) | ![Half Horizontal Layout Demo](../project-resources/assets/demo/go-schedule-preview-half-horizontal.png) |
+| ![Full Layout Demo](../../project-resources/assets/demo/go-schedule-preview-full.png) | ![Half Horizontal Layout Demo](../../project-resources/assets/demo/go-schedule-preview-half-horizontal.png) |
 
 | Half Vertical Layout | Quadrant Layout |
 |----------------------|-----------------|
-| ![Half Vertical Layout Demo](../project-resources/assets/demo/go-schedule-preview-half-vertical.png) | ![Quadrant Layout Demo](../project-resources/assets/demo/go-schedule-preview-quadrant.png) |
+| ![Half Vertical Layout Demo](../../project-resources/assets/demo/go-schedule-preview-half-vertical.png) | ![Quadrant Layout Demo](../../project-resources/assets/demo/go-schedule-preview-quadrant.png) |
 
 ## Data Structure
 

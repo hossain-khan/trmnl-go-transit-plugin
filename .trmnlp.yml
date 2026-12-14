@@ -1,0 +1,55 @@
+# TRMNL Local Preview Configuration (.trmnlp.yml)
+# Local-only dev-server config — not uploaded to TRMNL (`framework_version` lives in src/settings.yml).
+# Docs: https://github.com/usetrmnl/trmnlp
+---
+watch:
+  - .trmnlp.yml
+  - src
+
+time_zone: America/Toronto
+
+# Values of custom fields (defined in src/settings.yml) used by `serve`, `test`, and `build`.
+custom_fields:
+  line: LE
+  station_id: OS
+  time_format: 12h
+  show_alerts: 'true'
+  departures_count: '3'
+
+# Offline sample data so `serve` and `build --png` work without the live proxy.
+# Tests use assets/demo/sample-data.json through mocks instead.
+variables:
+  has_data: true
+  station: Oshawa GO
+  line_name: Lakeshore East
+  line_code: LE
+  station_position: 11
+  total_stations: 11
+  direction_1:
+    origin: Oshawa GO
+    destination: Union Station
+    label: To Union Station
+    arriving: 9:34 PM
+    arriving_status: On Time
+    next: 9:44 PM
+    next_status: On Time
+    later: 10:14 PM
+    later_status: On Time
+  direction_2:
+    origin: Union Station
+    destination: Oshawa GO
+    label: To Oshawa GO
+    arriving: 9:42 PM
+    arriving_status: On Time
+    next: 10:12 PM
+    next_status: Delayed
+    later: 10:42 PM
+    later_status: On Time
+  alerts: Starting Dec 22, maintenance on the Lakeshore East line between Oshawa and Whitby. Expect delays of 10-15 minutes during peak hours.
+  has_alerts: true
+  updated_at: 2/16/2026, 9:30:00 PM
+  time_format: 12h
+  departures_count: 3
+  trmnl:
+    plugin_settings:
+      instance_name: Oshawa GO

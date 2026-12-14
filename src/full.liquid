@@ -1,0 +1,25 @@
+{% comment %}
+  ============================================================================
+  FULL.LIQUID - Full-screen schedule (800x480 OG / 1040x780 TRMNL X)
+  ============================================================================
+  Shows both directions with arriving / next / later times, line context, and
+  service alerts. Layout and title_bar are siblings; no view wrapper.
+  ============================================================================
+{% endcomment %}
+
+<div class="layout layout--col gap--medium">
+  {% if data_ready %}
+  {% render "line_header", line_code: line_code, line_name: line_name, station_position: station_position, total_stations: total_stations, show_position: true %}
+
+  <div class="grid grid--cols-2 portrait:grid--cols-1 md:portrait:grid--cols-1 lg:portrait:grid--cols-1 gap--medium w--full w--min-0">
+    {% render "direction_block", direction: direction_1, show_later: true %}
+    {% render "direction_block", direction: direction_2, show_later: true %}
+  </div>
+
+  {% render "alerts_card", alerts: alerts, has_alerts: has_alerts, updated_at: updated_at %}
+  {% else %}
+  {% render "error_state", size: "full" %}
+  {% endif %}
+</div>
+
+{% render "title_bar", icon: plugin_icon_data_uri, title: resolved_title, instance: resolved_instance %}

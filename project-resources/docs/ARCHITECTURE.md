@@ -4,78 +4,76 @@ This document describes the technical architecture, project structure, and imple
 
 ## Template Variants
 
-This plugin includes **two different template sets** for different use cases:
+The canonical plugin lives in `src/` and follows TRMNL Framework 3.4.
 
-### 1. Station-to-Station Schedule (`templates/`)
+### Station-to-Station Schedule (`src/`)
 
 Displays arrival/departure times between two stations (like a commuter schedule):
 
 - Shows **two directions** with arriving/next/later times
-- Includes **route line visualization** with station dots
-- Displays **service alerts** at the bottom
+- Shows the **line badge, line name, and station position**
+- Displays **service alerts** at the bottom (full, half vertical)
 - Best for: **Regular commuters** tracking specific routes
 
-**Data Source**: Metrolinx Open Data API (`/ServiceataGlance/Trains/All`)
+**Data Source**: Cloudflare Worker `/api/V1/dashboard`, which combines Metrolinx `/Stop/NextService/{StopCode}`, `/ServiceUpdate/ServiceAlert/All`, and station metadata.
 
-### 2. Union Station Departure Board (`templates-union-departures/`)
+### Union Station Departure Board (`legacy/templates-union-departures/`)
 
-Displays real-time departure board like the GO Transit website:
+An earlier v2 template set that renders a departure board like the GO Transit website:
 
-- Shows **list of upcoming departures** (4-8 trains)
-- Includes **color-coded line badges** (LW, LE, KI, BR, ST)
-- Displays **platform numbers** and **status indicators** (Proceed/Wait)
-- Shows **route information** for each departure
-- Best for: **Union Station commuters** or anyone wanting a full departure board view
+- Lists upcoming departures (4-8 trains)
+- Uses line badges, platform numbers, and Proceed/Wait indicators
+- Data source: External Public API (`/external/departures/{station}`)
 
-**Data Source**: External Public API (`/external/departures/{station}`)
-
-> **Note**: Both template sets use the same Cloudflare Worker proxy and follow TRMNL Framework v2 design patterns.
+> **Note**: The Union departure board is archived under `legacy/` and is not part of the `trmnlp` project or CI. The station-to-station schedule in `src/` is the canonical plugin.
 
 ## Project Structure
 
 ```
 trmnl-go-transit-plugin/
 ├── .github/
-│   ├── workflows/
-│   │   ├── ci.yml               # Cloudflare Worker CI/CD
-│   └── copilot-instructions.md
-├── cloudflare-worker/           # Cloudflare Worker proxy for Metrolinx API (LIVE)
+│   ├── instructions/
+│   │   └── trmnl.instructions.md  # Copilot TRMNL skill instructions
+│   └── workflows/
+│       ├── ci.yml                 # Cloudflare Worker CI
+│       ├── trmnl.yml              # trmnlp lint + headless tests
+│       └── pages.yml              # GitHub Pages
+├── .trmnlp.yml                    # Local preview config, mock fields & offline variables
+├── AGENTS.md                      # AI-agent workflow and Framework 3.4 rules
+├── assets/
+│   ├── icon.svg / icon.png        # 512×512 marketplace icon
+│   └── demo/                      # Sample JSON and rendered previews
+├── bin/trmnlp                     # Official trmnlp CLI wrapper
+├── cloudflare-worker/             # Cloudflare Worker proxy for Metrolinx API (LIVE)
 │   ├── src/
-│   │   └── index.js             # Worker implementation with Hono
-│   ├── wrangler.toml            # Cloudflare configuration
+│   │   └── index.js               # Hono app: dashboard, lines, stations, proxy
+│   ├── wrangler.toml
 │   ├── package.json
 │   └── README.md
+├── legacy/                        # Archived v2 templates, settings & data script
+│   ├── templates-v2/
+│   ├── templates-union-departures/
+│   ├── update-go-transit.js
+│   └── README.md
 ├── project-resources/
-│   ├── assets/
-│   │   ├── demo/                # Plugin screenshots
-│   │   ├── icon/                # Plugin icons
-│   │   └── logo/                # GO Transit branding
-│   ├── docs/
-│   │   ├── PRD.md               # Product requirements
-│   │   ├── METROLINX_API.md     # API documentation
-│   │   ├── PROXY_API_SERVER_PRD.md  # Proxy requirements
-│   │   └── NEW_RECIPE_GUIDE.md  # Plugin creation guide
-│   ├── API-access/              # API registration docs & samples
-│   └── GO-GTFS/                 # GO Transit GTFS data
+│   ├── assets/                    # Original demo/icon/logo assets
+│   ├── docs/                      # PRD, API guides, architecture
+│   ├── API-access/                # API registration docs & samples
+│   └── GO-GTFS/                   # GO Transit GTFS data
 ├── scripts/
-│   └── update-go-transit.js     # Data update script
-├── templates/
-│   ├── full.liquid              # Full-screen layout
-│   ├── half_horizontal.liquid   # Half horizontal layout
-│   ├── half_vertical.liquid     # Half vertical layout
-│   ├── quadrant.liquid          # Quadrant layout
-│   └── preview/                 # Preview templates with sample data
-├── templates-union-departures/  # Union Station departure board templates
-│   ├── full.liquid              # Full departure board (8 departures)
-│   ├── half_horizontal.liquid   # Compact horizontal (5 departures)
-│   ├── half_vertical.liquid     # Vertical layout (8 departures)
-│   ├── quadrant.liquid          # Minimal layout (4 departures)
-│   ├── preview/                 # Static preview templates
-│   └── README.md                # Template documentation
-├── index.html                   # Local preview page (original templates)
-├── preview-union-departures.html # Preview page for Union templates
-├── plugin-config.yml            # User-facing configuration fields
-├── settings.yml                 # TRMNL plugin settings
+│   └── generate-layout-tests-md.js # Build tests/LAYOUT_TESTS.md from report
+├── src/
+│   ├── settings.yml               # Plugin settings, polling URL & custom fields
+│   ├── shared.liquid              # Shared variables, icon, reusable partials
+│   ├── full.liquid                # Full-screen layout
+│   ├── half_horizontal.liquid     # Half horizontal layout
+│   ├── half_vertical.liquid       # Half vertical layout
+│   └── quadrant.liquid            # Quadrant layout
+├── tests/
+│   ├── plugin_spec.rb             # RSpec headless-browser tests
+│   ├── LAYOUT_TESTS.md            # Generated visual gallery
+│   └── images/                    # Generated scenario screenshots
+├── index.html                     # Landing page
 └── README.md
 ```
 
@@ -91,7 +89,7 @@ No static data files. All transit information is fetched in real-time.
 
 ### How It Works
 
-1. **TRMNL Device** requests data every 5-15 minutes based on user settings
+1. **TRMNL Device** polls on the playlist refresh interval (15 minutes or longer)
 2. **Request** is sent to the Cloudflare Worker proxy at `https://gta-go-transit.gohk.xyz`
 3. **Cache Check**: Worker checks if the response is already cached at the edge
 4. **Origin Fetch**: If not cached, worker calls the appropriate Metrolinx API
@@ -99,7 +97,7 @@ No static data files. All transit information is fetched in real-time.
    - **Browser Cache**: 60 seconds
    - **Edge Cache**: 300 seconds (5 minutes)
    - **Stale While Revalidate**: 30 seconds
-6. **Template Rendering**: TRMNL framework renders the data using the selected template
+6. **Template Rendering**: TRMNL Framework 3.4 renders the `src/` views from the dashboard response
 7. **Display**: Result appears on the TRMNL device
 
 ### API Endpoints

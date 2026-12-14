@@ -1,0 +1,50 @@
+{
+  "name": "trmnl-go-transit-plugin",
+  "version": "2.0.0",
+  "description": "Real-time GO Transit departures and arrivals for TRMNL ePaper displays",
+  "keywords": [
+    "trmnl",
+    "trmnlp",
+    "plugin",
+    "e-ink",
+    "epaper",
+    "go-transit",
+    "metrolinx",
+    "transit"
+  ],
+  "author": "Hossain Khan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hossain-khan/trmnl-go-transit-plugin.git"
+  },
+  "homepage": "https://github.com/hossain-khan/trmnl-go-transit-plugin",
+  "bugs": {
+    "url": "https://github.com/hossain-khan/trmnl-go-transit-plugin/issues"
+  },
+  "scripts": {
+    "serve": "./bin/trmnlp serve",
+    "build": "./bin/trmnlp build --png",
+    "build:color": "./bin/trmnlp build --png --palette color-4bwry",
+    "build:frame": "./bin/trmnlp build --png --width 2560 --height 1440 --palette color-6a",
+    "lint": "./bin/trmnlp lint",
+    "test": "./bin/trmnlp test --report report",
+    "layout:report": "node scripts/generate-layout-tests-md.js",
+    "validate": "./bin/trmnlp lint && ./bin/trmnlp test",
+    "push": "./bin/trmnlp push"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {},
+  "files": [
+    "src/",
+    "assets/",
+    "bin/",
+    "tests/",
+    ".trmnlp.yml",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE"
+  ]
+}
