@@ -33,7 +33,8 @@ Real-time GO Transit departure and arrival information on your TRMNL ePaper disp
 - **Real-time updates**: departure and arrival times refresh on your playlist schedule (15 minutes or longer)
 - **Both directions**: view trains toward Union Station and toward your station
 - **Service alerts**: active delays, cancellations, and maintenance details
-- **Line context**: line badge, line name, and station position
+- **Line context**: branded line badge, line name, and station position
+- **Color-aware**: line badges use color classes on BWRY/Frame and fall back to black on 1/2-bit screens
 - **Four layouts**: full, half horizontal, half vertical, and quadrant
 - **E-ink optimized**: TRMNL Framework 3.4, high contrast, no custom CSS, no emojis
 - **52+ stations**: GO Rail stations across all lines

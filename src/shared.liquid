@@ -92,12 +92,32 @@
 {% endtemplate %}
 
 {% comment %}
+  LINE BADGE — brand color on color devices, with a solid black fallback on
+  1-bit so the white text stays readable. Framework chromatic classes adapt
+  automatically to BWRY/Frame and grayscale panels.
+{% endcomment %}
+{% template line_badge %}
+{% assign badge_bg = "bg--black" %}
+{% assign badge_fg = "text--white" %}
+{% case line_code %}
+{% when 'LE' %}{% assign badge_bg = "bg--red" %}
+{% when 'LW' %}{% assign badge_bg = "bg--red" %}
+{% when 'MI' %}{% assign badge_bg = "bg--orange" %}{% assign badge_fg = "text--black" %}
+{% when 'KI' %}{% assign badge_bg = "bg--green" %}
+{% when 'BR' %}{% assign badge_bg = "bg--blue" %}
+{% when 'RH' %}{% assign badge_bg = "bg--purple" %}
+{% when 'ST' %}{% assign badge_bg = "bg--yellow" %}{% assign badge_fg = "text--black" %}
+{% endcase %}
+<span class="label label--small {{ badge_bg }} {{ badge_fg }} 1bit:bg--black 1bit:text--white" data-clamp="1">{{ line_code | default: "GO" }}</span>
+{% endtemplate %}
+
+{% comment %}
   LINE HEADER — line badge, line name, and optional station position.
   Parameters: line_code, line_name, station_position, total_stations, show_position
 {% endcomment %}
 {% template line_header %}
 <div class="flex flex--row flex--center-y gap--small w--full w--max-full w--min-0">
-  <span class="label label--small label--filled">{{ line_code | default: "GO" }}</span>
+  {% render "line_badge", line_code: line_code %}
   <span class="label label--small" data-clamp="1">{{ line_name | default: "GO Transit" }}</span>
   {% if show_position and station_position and total_stations %}
   <span class="label label--small" data-clamp="1">Stop {{ station_position }} of {{ total_stations }}</span>
@@ -155,7 +175,10 @@
 <div class="flex flex--col gap--small w--full w--max-full w--min-0">
   <div class="flex flex--col w--full w--max-full w--min-0">
     {% if compact_header %}
-    <span class="title title--small lg:title--base" data-clamp="1">{{ direction.label }}</span>
+    <div class="flex flex--row flex--center-y gap--xsmall w--full w--max-full w--min-0">
+      {% render "line_badge", line_code: line_code %}
+      <span class="title title--small lg:title--base" data-clamp="1">{{ direction.label }}</span>
+    </div>
     {% else %}
     <span class="title title--small lg:title--base" data-clamp="1">{{ direction.origin }}</span>
     <span class="label label--small" data-clamp="1">{{ direction.label }}</span>

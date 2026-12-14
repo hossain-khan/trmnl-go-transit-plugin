@@ -12,8 +12,8 @@
   {% render "line_header", line_code: line_code, line_name: line_name %}
 
   <div class="grid grid--cols-2 portrait:grid--cols-1 md:portrait:grid--cols-1 lg:portrait:grid--cols-1 gap--small lg:gap--medium w--full w--min-0">
-    {% render "direction_block", direction: direction_1, show_later: true, compact: true %}
-    {% render "direction_block", direction: direction_2, show_later: true, compact: true %}
+    {% render "direction_block", direction: direction_1, line_code: line_code, show_later: true, compact: true %}
+    {% render "direction_block", direction: direction_2, line_code: line_code, show_later: true, compact: true %}
   </div>
 
   {% render "alerts_card", alerts: alerts, has_alerts: has_alerts, updated_at: updated_at %}

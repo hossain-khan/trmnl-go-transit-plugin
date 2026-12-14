@@ -99,6 +99,51 @@ RSpec.describe 'GO Transit Dashboard' do
     end
   end
 
+  context 'with branded line colors on color devices' do
+    line_colors = {
+      'LE' => 'bg--red',
+      'LW' => 'bg--red',
+      'MI' => 'bg--orange',
+      'KI' => 'bg--green',
+      'BR' => 'bg--blue',
+      'RH' => 'bg--purple',
+      'ST' => 'bg--yellow'
+    }
+
+    line_colors.each do |code, css_class|
+      %w[og_bwry frame].each do |device|
+        it "uses #{css_class} for #{code} on #{device}" do
+          variables = sample_data.merge('line_code' => code, 'line_name' => "#{code} line")
+          render_opts = {
+            view: 'full',
+            device:,
+            variables:,
+            custom_fields: custom_fields.merge('line' => code)
+          }
+          render_opts[:palette] = device == 'frame' ? 'color-6a' : 'color-4bwry'
+          screen = trmnl.render(**render_opts)
+          expect(screen).to have_css(".label.#{css_class}", text: code)
+          expect(screen).to have_no_overflow
+          expect(screen).to have_no_problems
+        end
+      end
+    end
+
+    it 'shows the line badge in compact layouts' do
+      %w[half_horizontal quadrant].each do |view|
+        screen = trmnl.render(
+          view:,
+          device: 'og_bwry',
+          palette: 'color-4bwry',
+          variables: sample_data.merge('line_code' => 'KI', 'line_name' => 'Kitchener'),
+          custom_fields: custom_fields.merge('line' => 'KI')
+        )
+        expect(screen).to have_css('.label.bg--green', text: 'KI')
+        expect(screen).to have_no_overflow
+      end
+    end
+  end
+
   context 'with worst-case long strings across devices and orientations' do
     let(:long_alert) do
       'Lakeshore East service adjustment: trains are operating with significant delays between ' \
@@ -273,6 +318,7 @@ RSpec.describe 'GO Transit Dashboard' do
                   custom_fields: custom_fields.merge(scenario[:fields])
                 }
                 render_opts[:palette] = 'color-6a' if device == 'frame'
+                render_opts[:palette] = 'color-4bwry' if device == 'og_bwry'
                 screen = trmnl.render(**render_opts)
                 expect(screen.text.gsub(/\s+/, ' ')).to include(scenario[:expected_text])
                 expect(screen).to have_no_cut_text
