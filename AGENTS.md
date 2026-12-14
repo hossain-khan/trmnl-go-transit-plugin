@@ -64,7 +64,7 @@ Generates `_build/full.png`, `_build/half_horizontal.png`, `_build/half_vertical
 ```bash
 npm run layout:report
 ```
-Parses `report/report.json`, copies scenario screenshots into `tests/images/`, and regenerates `tests/LAYOUT_TESTS.md` for PR visual diffs.
+Parses `report/report.json`, copies scenario and line-color screenshots into `tests/images/`, and regenerates `tests/LAYOUT_TESTS.md` for PR visual diffs.
 
 ### Step 5: Pre-submission Checklist
 - **Horizontal blowout prevention**: keep `w--full w--max-full w--min-0` on flex/grid containers and `data-fit-value="true"` on values.
@@ -73,8 +73,26 @@ Parses `report/report.json`, copies scenario screenshots into `tests/images/`, a
 - **Data-variation matrix**: keep empty, minimal, long-text/unbreakable-word, dense, and toggled-field scenarios across `og_png`, `og_bwry` (`color-4bwry`), `v2`, and `frame` (`2560×1440`, `color-6a`) in landscape and portrait.
 - **Marketplace assets**: keep 512×512 `assets/icon.svg` and `assets/icon.png`, and use only approved `author_bio.category` values from `https://trmnl.com/api/categories`.
 - **Line colors**: `line_badge` in `src/shared.liquid` maps GO line codes to Framework chromatic classes. Keep the `1bit:bg--black` / `1bit:text--white` fallback and the color assertions in `tests/plugin_spec.rb`; BWRY tests must pass `palette: 'color-4bwry'` explicitly.
+- **Dependent form fields**: `xhrSelect` endpoints must use the no-space token form (`{{line}}`, not `{{ line }}`). The spaced form is sent literally and returns 404.
 
-## 4. Non-Negotiable TRMNL Framework 3.4 Rules
+## 4. Publishing & Live Instance Sync
+
+Publish the canonical recipe with:
+
+```bash
+./bin/trmnlp push -i 226758 -f
+```
+
+`push` updates the recipe archive and markup, but an existing plugin instance can retain its previously saved `polling_url`, `framework_version`, and custom-field values. After a settings change:
+
+1. Check the live instance: `GET https://trmnl.com/api/plugin_settings/226758/details`.
+2. If `settings.polling_url`, `framework.version`, or `settings.custom_fields_values` are stale, update them in the TRMNL editor.
+3. API equivalent: `PATCH /api/plugin_settings/226758/settings` with `{"fields": {...}}`. Send `custom_fields` as the YAML list string; individual field values can be sent by keyname.
+4. Force a data refresh and preview with `POST /api/plugin_settings/226758/refreshes` and `POST /api/plugin_settings/226758/screenshots`, then read the job result.
+
+Verify the live data with `GET /api/plugin_settings/226758/merge_variables` and confirm the template variables (`station`, `direction_1`, `direction_2`).
+
+## 5. Non-Negotiable TRMNL Framework 3.4 Rules
 
 1. **NO custom CSS or inline styles**: no `<style>` blocks or `style="..."` attributes (only exception: `style="width: X%"` on `.fill` inside `.progress-bar`).
 2. **NO emojis**: they render as blank tofu boxes on e-ink. Use text labels, semantic badges, or monochromatic SVGs with `image--adaptive`.
@@ -83,7 +101,7 @@ Parses `report/report.json`, copies scenario screenshots into `tests/images/`, a
 5. **Form builder and recipe hygiene**: use plural `trmnl.plugin_settings.custom_fields_values`, write select label/value pairs as unquoted YAML mappings, use `boolean` instead of Yes/No selects, and include a non-Discord author contact in `author_bio`.
 6. **Data-first and graceful empty states**: guard against missing/empty data and show a clean setup/error card when unconfigured or when the proxy fails.
 
-## 5. Backend Note
+## 6. Backend Note
 
 The Liquid templates consume the `/api/V1/dashboard` response from `cloudflare-worker/`. If you change the worker's response shape, update:
 
@@ -91,4 +109,4 @@ The Liquid templates consume the `/api/V1/dashboard` response from `cloudflare-w
 - `.trmnlp.yml` offline `variables`
 - `tests/plugin_spec.rb` scenario payloads
 
-Keep the worker's `has_data: true` flag on successful responses so the templates can distinguish a real schedule from an error/empty poll.
+Newer worker builds set `has_data: true`, but the templates also treat `station` + `direction_1` as valid data so older deployments and cached responses keep working. Keep the explicit `has_data: false` handling for the setup/error state.

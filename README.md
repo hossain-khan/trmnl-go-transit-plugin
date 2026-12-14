@@ -82,6 +82,16 @@ npm run build:frame           # 2560x1440 color-6a
 
 `tests/LAYOUT_TESTS.md` and `tests/images/` are generated artifacts committed for PR review. See [`AGENTS.md`](AGENTS.md) for the full autonomous-agent verification workflow and [`tests/plugin_spec.rb`](tests/plugin_spec.rb) for the test matrix.
 
+### Publishing to TRMNL
+
+```bash
+./bin/trmnlp push -i 226758 -f
+```
+
+`push` uploads the recipe archive and markup. An existing installed instance can keep its previously saved polling URL and form values, so after changing `polling_url`, `framework_version`, or custom fields, verify the live instance (`GET /api/plugin_settings/226758/details`) and update it in the TRMNL UI if the values did not change.
+
+> **Dependent dropdowns:** `xhrSelect` endpoints must use the no-space token form, e.g. `{{line}}`. The spaced form `{{ line }}` is not substituted by the form builder and is sent literally, which returns a 404.
+
 ## Architecture
 
 ```
@@ -90,7 +100,7 @@ TRMNL device → Cloudflare Worker (proxy) → Metrolinx Open Data API
 
 - [`cloudflare-worker/`](cloudflare-worker) is a Hono app on Cloudflare Workers. It holds the Metrolinx API key, combines `/Stop/NextService`, `/ServiceUpdate/ServiceAlert`, and station metadata into a single `/api/V1/dashboard` response, and caches at the edge.
 - [`src/`](src) holds the four Liquid views, shared partials, and plugin settings that `trmnlp` lints, tests, and pushes.
-- The dashboard response includes `has_data: true`; a failed or empty poll renders the setup/error card instead of layout fragments.
+- Newer worker builds include `has_data: true`. Templates also treat `station` + `direction_1` as valid data, so older worker deployments and cached responses keep rendering; an explicit `has_data: false` or an empty/error poll shows the setup card.
 
 See [`project-resources/docs/ARCHITECTURE.md`](project-resources/docs/ARCHITECTURE.md) for API details, caching behavior, and data sources.
 

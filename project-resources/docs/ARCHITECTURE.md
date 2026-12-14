@@ -121,6 +121,18 @@ No static data files. All transit information is fetched in real-time.
 - **CORS**: Enables web-based testing and development
 - **Monitoring**: Request logging and cache hit/miss tracking
 
+### Publishing & Instance Sync
+
+The canonical recipe is `226758`. Publish the plugin with:
+
+```bash
+./bin/trmnlp push -i 226758 -f
+```
+
+`trmnlp push` updates the recipe archive and markup, but an existing plugin instance may retain its previously saved polling URL, framework version, and custom-field values. After changing settings, verify the live instance at `/api/plugin_settings/226758/details` and update the fields in the TRMNL editor if they are stale. The live data can be checked at `/api/plugin_settings/226758/merge_variables`.
+
+Dependent `xhrSelect` endpoints must use the no-space interpolation form, e.g. `{{line}}`; the spaced form `{{ line }}` is not substituted and produces a literal 404 request.
+
 See [cloudflare-worker/README.md](../../cloudflare-worker/README.md) for deployment details.
 
 ## Data Sources
