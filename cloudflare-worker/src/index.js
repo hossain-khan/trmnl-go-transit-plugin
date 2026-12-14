@@ -325,6 +325,7 @@ app.get('/api/V1/dashboard', async (c) => {
     }
 
     const dashboardData = {
+      has_data: true,
       station: stationName,
       line_name: lineName,
       line_code: line,

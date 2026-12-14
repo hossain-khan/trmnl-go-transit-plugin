@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">GO Transit</title>
+  <rect width="512" height="512" rx="112" fill="#ffffff"/>
+  <defs>
+    <clipPath id="c">
+      <path d="m-23-11h46v22h-46zM23 1v-2h-34v-10h-2v22h2V1z"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(256 256) scale(10.5)">
+    <path clip-path="url(#c)" fill="#4a7729" d="m-1 0a11 11 0 1 0-11 11h11zm2 0a1 1 0 0 0 22 0A1 1 0 0 0 1 0z"/>
+  </g>
+</svg>
