@@ -161,7 +161,7 @@
     <span class="label label--small" data-clamp="1">{{ direction.label }}</span>
     {% endif %}
   </div>
-  {% render "departure_row", label: "Arriving", time: direction.arriving, status: direction.arriving_status, emphasis: true, compact: compact %}
+  {% render "departure_row", label: "Departing", time: direction.arriving, status: direction.arriving_status, emphasis: true, compact: compact %}
   {% render "departure_row", label: "Next", time: direction.next, status: direction.next_status, compact: compact %}
   {% if show_later and direction.later and direction.later != "" %}
   {% render "departure_row", label: "Later", time: direction.later, status: direction.later_status, compact: compact %}
@@ -175,15 +175,25 @@
 {% endcomment %}
 {% template alerts_card %}
 {% if has_alerts %}
-<div class="divider"></div>
 <div class="flex flex--col gap--xsmall w--full w--max-full w--min-0">
+  <div class="divider"></div>
   <div class="flex flex--row flex--center-y gap--xsmall w--full w--max-full w--min-0">
     <span class="label label--small label--underline">Service alerts</span>
-    {% if updated_at %}
+    {% if updated_at and updated_at != "" %}
     <span class="label label--small" data-clamp="1">{{ updated_at }}</span>
     {% endif %}
   </div>
   <span class="description" data-clamp="2" data-clamp-lg="2">{{ alerts }}</span>
+</div>
+{% else %}
+<div class="flex flex--col gap--xsmall w--full w--max-full w--min-0">
+  <div class="divider"></div>
+  <div class="flex flex--row flex--center-y gap--small w--full w--max-full w--min-0">
+    <span class="label label--small label--underline">No active alerts</span>
+    {% if updated_at and updated_at != "" %}
+    <span class="label label--small" data-clamp="1">{{ updated_at }}</span>
+    {% endif %}
+  </div>
 </div>
 {% endif %}
 {% endtemplate %}
