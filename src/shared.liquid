@@ -108,7 +108,7 @@
 {% when 'RH' %}{% assign badge_bg = "bg--purple" %}
 {% when 'ST' %}{% assign badge_bg = "bg--yellow" %}{% assign badge_fg = "text--black" %}
 {% endcase %}
-<span class="label label--small {{ badge_bg }} {{ badge_fg }} 1bit:bg--black 1bit:text--white" data-clamp="1">{{ line_code | default: "GO" }}</span>
+<span class="label label--small {{ badge_bg }} {{ badge_fg }} px--1 rounded--small 1bit:bg--black 1bit:text--white" data-clamp="1">{{ line_code | default: "GO" }}</span>
 {% endtemplate %}
 
 {% comment %}

@@ -72,6 +72,7 @@ Parses `report/report.json`, copies scenario screenshots into `tests/images/`, a
 - **Portrait breakpoint cascade**: use `portrait:grid--cols-1`, `md:portrait:*`, `lg:portrait:*`, and `data-clamp` on secondary cards.
 - **Data-variation matrix**: keep empty, minimal, long-text/unbreakable-word, dense, and toggled-field scenarios across `og_png`, `og_bwry` (`color-4bwry`), `v2`, and `frame` (`2560×1440`, `color-6a`) in landscape and portrait.
 - **Marketplace assets**: keep 512×512 `assets/icon.svg` and `assets/icon.png`, and use only approved `author_bio.category` values from `https://trmnl.com/api/categories`.
+- **Line colors**: `line_badge` in `src/shared.liquid` maps GO line codes to Framework chromatic classes. Keep the `1bit:bg--black` / `1bit:text--white` fallback and the color assertions in `tests/plugin_spec.rb`; BWRY tests must pass `palette: 'color-4bwry'` explicitly.
 
 ## 4. Non-Negotiable TRMNL Framework 3.4 Rules
 

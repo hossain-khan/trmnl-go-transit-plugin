@@ -15,6 +15,24 @@
 | `dense` | Dense / high-volume data | 32 | 0 | 32 | PASS |
 | `toggled` | Alternate formats & custom field toggles | 32 | 0 | 32 | PASS |
 
+## Line Color Coverage
+
+| Line | Class | BWRY (`color-4bwry`) | Frame (`color-6a`) |
+|---|---|---|---|
+| LE | `bg--red` | ![LE BWRY](images/color-le-og_bwry.png) | ![LE Frame](images/color-le-frame.png) |
+| LW | `bg--red` | ![LW BWRY](images/color-lw-og_bwry.png) | ![LW Frame](images/color-lw-frame.png) |
+| MI | `bg--orange` | ![MI BWRY](images/color-mi-og_bwry.png) | ![MI Frame](images/color-mi-frame.png) |
+| KI | `bg--green` | ![KI BWRY](images/color-ki-og_bwry.png) | ![KI Frame](images/color-ki-frame.png) |
+| BR | `bg--blue` | ![BR BWRY](images/color-br-og_bwry.png) | ![BR Frame](images/color-br-frame.png) |
+| RH | `bg--purple` | ![RH BWRY](images/color-rh-og_bwry.png) | ![RH Frame](images/color-rh-frame.png) |
+| ST | `bg--yellow` | ![ST BWRY](images/color-st-og_bwry.png) | ![ST Frame](images/color-st-frame.png) |
+
+### Compact layouts (BWRY)
+
+| Half Horizontal | Quadrant |
+|---|---|
+| ![compact half](images/color-compact-half_horizontal.png) | ![compact quadrant](images/color-compact-quadrant.png) |
+
 ## Failures
 
 No layout or text-clipping failures detected across any scenario, device, orientation, or view.

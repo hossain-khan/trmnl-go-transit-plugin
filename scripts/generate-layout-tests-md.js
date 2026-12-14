@@ -30,6 +30,10 @@ const DEVICE_ORIENTATIONS = [
 
 // Matches: "... data variation scenarios [scenario_id] Scenario Label renders on device (orientation, view)"
 const SCENARIO_RE = /\[([^\]]+)\]\s+(.+?)\s+renders on\s+(\S+)\s+\((\S+),\s+(\S+)\)$/;
+// Matches: "... uses bg--green for KI on og_bwry"
+const COLOR_RE = /uses (bg--[a-z]+) for (\S+) on (\S+)$/;
+// Matches: "... shows the line badge in compact layouts"
+const COMPACT_RE = /shows the line badge in compact layouts$/;
 
 function escapeMd(str) {
   return String(str || '')
@@ -57,6 +61,8 @@ function main() {
   }
 
   const scenarios = new Map();
+  const colorRows = [];
+  const compactScreens = [];
   const failures = [];
   let totalPassed = 0;
   let totalFailed = 0;
@@ -110,6 +116,38 @@ function main() {
     }
   }
 
+  // Separate color-specific examples into a compact coverage gallery.
+  for (const ex of examples) {
+    if (!ex.description) continue;
+
+    const colorMatch = ex.description.match(COLOR_RE);
+    if (colorMatch) {
+      const [, cssClass, line, device] = colorMatch;
+      const screen = Array.isArray(ex.screens) && ex.screens[0];
+      if (screen && screen.image) {
+        const srcImg = path.join(REPORT_DIR, screen.image);
+        if (fs.existsSync(srcImg)) {
+          const destName = `color-${line.toLowerCase()}-${device}.png`;
+          fs.copyFileSync(srcImg, path.join(IMAGES_DIR, destName));
+          colorRows.push({ line, cssClass, device, image: `images/${destName}`, status: ex.status });
+        }
+      }
+      continue;
+    }
+
+    if (COMPACT_RE.test(ex.description)) {
+      for (const screen of Array.isArray(ex.screens) ? ex.screens : []) {
+        if (!screen.image) continue;
+        const srcImg = path.join(REPORT_DIR, screen.image);
+        if (!fs.existsSync(srcImg)) continue;
+        const view = (screen.label || '').includes('half_horizontal') ? 'half_horizontal' : 'quadrant';
+        const destName = `color-compact-${view}.png`;
+        fs.copyFileSync(srcImg, path.join(IMAGES_DIR, destName));
+        compactScreens.push({ view, image: `images/${destName}`, status: ex.status });
+      }
+    }
+  }
+
   const lines = [];
   lines.push('# Layout & Data-Variation Test Gallery');
   lines.push('');
@@ -130,6 +168,35 @@ function main() {
     lines.push(`| \`${s.id}\` | ${escapeMd(s.label)} | ${s.passed} | ${s.failed} | ${total} | ${status} |`);
   }
   lines.push('');
+
+  // 1b. Line color coverage
+  if (colorRows.length > 0) {
+    lines.push('## Line Color Coverage');
+    lines.push('');
+    const byLine = new Map();
+    for (const row of colorRows) {
+      if (!byLine.has(row.line)) byLine.set(row.line, { cssClass: row.cssClass, devices: {} });
+      byLine.get(row.line).devices[row.device] = row.image;
+    }
+    lines.push('| Line | Class | BWRY (`color-4bwry`) | Frame (`color-6a`) |');
+    lines.push('|---|---|---|---|');
+    for (const [line, info] of byLine) {
+      const bwry = info.devices.og_bwry ? `![${line} BWRY](${info.devices.og_bwry})` : '_missing_';
+      const frame = info.devices.frame ? `![${line} Frame](${info.devices.frame})` : '_missing_';
+      lines.push(`| ${line} | \`${info.cssClass}\` | ${bwry} | ${frame} |`);
+    }
+    lines.push('');
+    if (compactScreens.length > 0) {
+      lines.push('### Compact layouts (BWRY)');
+      lines.push('');
+      lines.push('| Half Horizontal | Quadrant |');
+      lines.push('|---|---|');
+      const half = compactScreens.find((s) => s.view === 'half_horizontal');
+      const quad = compactScreens.find((s) => s.view === 'quadrant');
+      lines.push(`| ${half ? `![compact half](${half.image})` : '_missing_'} | ${quad ? `![compact quadrant](${quad.image})` : '_missing_'} |`);
+      lines.push('');
+    }
+  }
 
   // 2. Failures Table
   lines.push('## Failures');
