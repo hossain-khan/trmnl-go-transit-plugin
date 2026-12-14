@@ -43,6 +43,14 @@ RSpec.describe 'GO Transit Dashboard' do
       end
     end
 
+    it 'renders the schedule when the worker omits has_data' do
+      legacy_worker_data = sample_data.reject { |key, _| key == 'has_data' }
+      screen = trmnl.render(view: 'full', variables: legacy_worker_data, custom_fields:)
+      expect(screen).to have_text('Oshawa GO')
+      expect(screen).not_to have_text('SETUP REQUIRED')
+      expect(screen).to have_no_overflow
+    end
+
     it 'renders cleanly at large text scale without overflow' do
       screen = trmnl.render(view: 'full', text_scale: 'large', mocks:, custom_fields:)
       expect(screen).to have_text('9:34')

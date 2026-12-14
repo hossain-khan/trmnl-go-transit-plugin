@@ -11,12 +11,16 @@
 {% endcomment %}
 
 {% comment %}
-  Resolve data availability. The dashboard API sets `has_data: true`; a failed
-  or empty poll leaves it undefined, which renders the setup/error state.
+  Resolve data availability. Newer worker responses set `has_data: true`, but
+  older deployments do not, so treat a station + direction payload as ready.
+  An explicit `has_data: false`, or an error/empty response, shows setup state.
 {% endcomment %}
 {% assign data_ready = false %}
-{% if has_data == true and station and direction_1 %}
+{% if station and direction_1 %}
   {% assign data_ready = true %}
+{% endif %}
+{% if has_data == false %}
+  {% assign data_ready = false %}
 {% endif %}
 
 {% assign resolved_title = station | default: trmnl.plugin_settings.instance_name | default: "GO Transit" %}
