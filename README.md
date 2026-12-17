@@ -1,7 +1,5 @@
 <a href="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/trmnl.yml"><img src="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/trmnl.yml/badge.svg" alt="TRMNL Plugin CI"></a>
-<a href="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml"><img src="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml/badge.svg" alt="Worker CI"></a>
-[![Installs](https://trmnl-badges.gohk.xyz/badge/installs?recipe=226758)](https://trmnl.com/recipes/226758)
-[![Forks](https://trmnl-badges.gohk.xyz/badge/forks?recipe=226758)](https://trmnl.com/recipes/226758)
+<a href="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml"><img src="https://github.com/hossain-khan/trmnl-go-transit-plugin/actions/workflows/ci.yml/badge.svg" alt="Worker CI"></a> [![Installs](https://badges.trmnl.us/badge/installs?recipe=226758)](https://trmnl.com/recipes/226758) [![Forks](https://badges.trmnl.us/badge/forks?recipe=226758)](https://trmnl.com/recipes/226758)
 
 # GO Transit Schedule for TRMNL
 
