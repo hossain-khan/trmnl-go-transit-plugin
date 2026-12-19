@@ -93,10 +93,11 @@ npm run build:frame           # 2560x1440 color-6a
 ## Architecture
 
 ```
-TRMNL device → Cloudflare Worker (proxy) → Metrolinx Open Data API
+TRMNL device → TRMNL Proxy Gateway (api.trmnl.us/go-transit/v1/*) → Metrolinx Open Data API
 ```
 
-- [`cloudflare-worker/`](cloudflare-worker) is a Hono app on Cloudflare Workers. It holds the Metrolinx API key, combines `/Stop/NextService`, `/ServiceUpdate/ServiceAlert`, and station metadata into a single `/api/V1/dashboard` response, and caches at the edge.
+- [`src/settings.yml`](src/settings.yml) polls `https://api.trmnl.us/go-transit/v1/dashboard` (and `xhrSelect` endpoints `/go-transit/v1/lines` and `/go-transit/v1/stations-by-line/{{line}}`) served by the unified `trmnl-proxy-gateway` Cloudflare Worker.
+- [`cloudflare-worker/`](cloudflare-worker) contains the original standalone Hono app on Cloudflare Workers (kept for reference). It holds the Metrolinx API key, combines `/Stop/NextService`, `/ServiceUpdate/ServiceAlert`, and station metadata into a single `/api/V1/dashboard` response, and caches at the edge.
 - [`src/`](src) holds the four Liquid views, shared partials, and plugin settings that `trmnlp` lints, tests, and pushes.
 - Newer worker builds include `has_data: true`. Templates also treat `station` + `direction_1` as valid data, so older worker deployments and cached responses keep rendering; an explicit `has_data: false` or an empty/error poll shows the setup card.
 
