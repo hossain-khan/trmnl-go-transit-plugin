@@ -13,7 +13,7 @@ RSpec.describe 'GO Transit Dashboard' do
   # dashboard request and answer it with realistic GO Transit data.
   let(:mocks) do
     {
-      /gta-go-transit\.gohk\.xyz\/api\/V1\/dashboard/ => { json: sample_data }
+      /api\.trmnl\.us\/go-transit\/v1\/dashboard/ => { json: sample_data }
     }
   end
 

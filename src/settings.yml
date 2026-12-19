@@ -7,7 +7,7 @@ polling_verb: get
 framework_version: latest
 serverless_language: ''
 refresh_interval_floor: ''
-polling_url: https://gta-go-transit.gohk.xyz/api/V1/dashboard?line={{ line }}&station={{ station_id }}&time_format={{ time_format }}&show_alerts={{ show_alerts }}&departures={{ departures_count }}
+polling_url: https://api.trmnl.us/go-transit/v1/dashboard?line={{ line }}&station={{ station_id }}&time_format={{ time_format }}&show_alerts={{ show_alerts }}&departures={{ departures_count }}
 polling_headers:
 polling_body:
 id: 226758
@@ -26,7 +26,7 @@ custom_fields:
   field_type: xhrSelect
   name: GO Transit Line
   description: Select your preferred GO Transit line.
-  endpoint: https://gta-go-transit.gohk.xyz/api/V1/lines
+  endpoint: https://api.trmnl.us/go-transit/v1/lines
   http_verb: POST
   default: LE
   help_text: This determines which stations are available in the next field.
@@ -34,7 +34,7 @@ custom_fields:
   field_type: xhrSelect
   name: GO Station
   description: Select your preferred station on this line.
-  endpoint: https://gta-go-transit.gohk.xyz/api/V1/stations-by-line/{{line}}
+  endpoint: https://api.trmnl.us/go-transit/v1/stations-by-line/{{line}}
   http_verb: POST
   exclude_csrf_token: true
   depends_on: line
